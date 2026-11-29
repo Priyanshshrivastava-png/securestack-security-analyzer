@@ -1,0 +1,23 @@
+name: SecureStack DevSecOps Security Analyzer
+
+on: [push]
+
+jobs:
+  code-and-infrastructure-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Download Repository Code
+        uses: actions/checkout@v4
+
+      - name: 2. Scan Software Dependencies (Vulnerable Libraries)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'HIGH,CRITICAL'
+
+      - name: 3. Scan Terraform Infrastructure (Public Exposure Check)
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: .
+          framework: terraform
